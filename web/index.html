@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhishGuard AI - Phishing URL Detector</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232446d6' d='M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3z'/%3E%3Cpath fill='none' stroke='white' stroke-width='2' d='m8.5 12 2.5 2.5 4.5-5'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#scan" aria-label="PhishGuard AI home">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3z"/><path fill="none" stroke="var(--surface)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+        <span>PhishGuard AI</span>
+      </a>
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <button role="tab" data-view="scan" class="active">Scan</button>
+        <button role="tab" data-view="bulk">Bulk scan</button>
+        <button role="tab" data-view="history">History</button>
+        <button role="tab" data-view="models">Models</button>
+        <button role="tab" data-view="confidence">Confidence Lab</button>
+        <button role="tab" data-view="guide">Safety guide</button>
+      </nav>
+      <div class="tools">
+        <label class="model-pick">
+          <span class="sr-only">Model</span>
+          <select id="model-select" aria-label="Detection model"></select>
+        </label>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch color theme" title="Switch color theme">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- SCAN -->
+    <section id="view-scan" class="view active">
+      <div class="intro">
+        <h1>Check a link before you click it</h1>
+        <p>Paste a URL and PhishGuard reads its structure, scores the risk and shows which parts of the address drove the score. It never opens the site.</p>
+      </div>
+
+      <form id="scan-form" class="scan-form" autocomplete="off">
+        <label for="url-input" class="sr-only">URL to analyze</label>
+        <input id="url-input" type="text" inputmode="url" spellcheck="false" placeholder="https://example.com/login" required>
+        <button id="scan-btn" type="submit" class="primary">Analyze URL</button>
+      </form>
+
+      <div class="scan-options">
+        <span class="try">Try</span>
+        <button type="button" class="chip" data-url="https://www.google.com">Google</button>
+        <button type="button" class="chip" data-url="http://paypal-secure-login.example.com">PayPal lookalike</button>
+        <button type="button" class="chip" data-url="http://free-prize-claim.example.com">Prize scam</button>
+        <button type="button" class="chip" data-url="http://192.168.1.1/admin/login.php">IP address login</button>
+        <label class="check">
+          <input id="rep-check" type="checkbox">
+          <span>Also check domain reputation on VirusTotal</span>
+        </label>
+      </div>
+      <p id="rep-hint" class="hint" hidden>Only the hostname is sent to VirusTotal, never the path or query. Set the <code>PHISHGUARD_VT_API_KEY</code> environment variable on the server to enable it.</p>
+
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+      <div id="result"></div>
+
+      <p class="disclaimer">PhishGuard AI estimates risk from the structure of the URL alone. A low score does not prove a site is safe, especially for newly registered domains, hacked legitimate sites or URLs with complex paths.</p>
+    </section>
+
+    <!-- BULK -->
+    <section id="view-bulk" class="view">
+      <div class="intro">
+        <h1>Scan many URLs at once</h1>
+        <p>Upload a CSV with a <code>url</code> column (or one URL per line). Up to 300 URLs per file. Results can be downloaded as CSV.</p>
+      </div>
+      <form id="bulk-form" class="bulk-form">
+        <label class="file-drop" for="bulk-file">
+          <input id="bulk-file" type="file" accept=".csv,.txt" required>
+          <span id="bulk-file-name">Choose a CSV file</span>
+        </label>
+        <button type="submit" class="primary" id="bulk-btn">Scan file</button>
+      </form>
+      <div id="bulk-status" class="status" role="status" aria-live="polite"></div>
+      <div id="bulk-result"></div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="view-history" class="view">
+      <div class="intro">
+        <h1>Scan history</h1>
+        <p>Every URL you analyze on the Scan tab is saved here on this computer.</p>
+      </div>
+      <div id="history-stats" class="stat-row"></div>
+      <div id="history-body"></div>
+    </section>
+
+    <!-- MODELS -->
+    <section id="view-models" class="view">
+      <div class="intro">
+        <h1>Model performance</h1>
+        <p>Results on a held-out test set with no URL or hostname overlap between training, validation and test data.</p>
+      </div>
+      <div id="models-body"></div>
+    </section>
+
+    <!-- CONFIDENCE LAB -->
+    <section id="view-confidence" class="view">
+      <div class="intro">
+        <h1>Confidence Lab</h1>
+        <p>Inspect how small numeric measurement changes affect one scan, and compare model confidence with correctness on the fixed held-out test set. Binary indicators are also tested with fractional numeric values for diagnostics only; they are not valid URL states, and no URL text is modified.</p>
+      </div>
+      <section class="block">
+        <h2>Current URL feature sensitivity</h2>
+        <div id="confidence-current" class="empty">Scan a URL first to inspect its feature sensitivity.</div>
+      </section>
+      <section class="block">
+        <h2>Held-out test reliability</h2>
+        <p class="hint">Accuracy is grouped by each model's predicted confidence. Fragility rates are shown separately for the true legitimate and phishing labels.</p>
+        <div id="reliability-body" class="empty">Loading reliability report…</div>
+      </section>
+    </section>
+
+    <!-- GUIDE -->
+    <section id="view-guide" class="view">
+      <div class="intro">
+        <h1>How to spot phishing</h1>
+        <p>A classifier is one signal. These habits protect you even when a link looks convincing.</p>
+      </div>
+      <div class="two-col guide">
+        <div>
+          <h2>Warning signs</h2>
+          <ul>
+            <li>A brand name placed in a subdomain, such as <code>paypal-login.example.com</code>.</li>
+            <li>An <code>@</code> inside the address, or punycode (<code>xn--</code>) lookalike characters.</li>
+            <li>Urgent threats, account suspension notices or unexpected prizes.</li>
+            <li>Login or payment forms on plain <code>http://</code> pages.</li>
+            <li>Raw IP addresses or URL shorteners that hide the real destination.</li>
+          </ul>
+        </div>
+        <div>
+          <h2>Safer habits</h2>
+          <ul>
+            <li>Open sensitive accounts from a bookmark, not from an email or text link.</li>
+            <li>Read the registrable domain: the part just before <code>.com</code>, <code>.co.uk</code> and similar.</li>
+            <li>Use passkeys or hardware-backed MFA and a password manager, which will not autofill on a fake domain.</li>
+            <li>Never rely on one automated tool to certify that a site is safe.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>PhishGuard AI: explainable phishing URL detection. Analysis is static and never visits the site.</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

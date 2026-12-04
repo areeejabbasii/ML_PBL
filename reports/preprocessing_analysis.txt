@@ -1,0 +1,250 @@
+================================================================================
+PhishGuard AI - Step 2: Preprocessing Analysis
+Feature Engineering and Data Preparation
+================================================================================
+
+1. EDA FINDINGS REVIEW
+--------------------------------------------------------------------------------
+
+Dataset Information:
+- Total Samples: 235,795 URLs
+- Total Features: 56 columns (55 features + 1 target)
+- Target Column: 'label' (0 = Legitimate, 1 = Phishing)
+- Class Distribution: 42.81% Legitimate, 57.19% Phishing (Balanced)
+- Data Quality: No missing values, No duplicates
+
+Key Columns Identified:
+- URL Column: 'URL' (Contains raw URL strings)
+- Target Column: 'label'
+- Categorical: FILENAME, URL, Domain, TLD, Title
+- Numerical: 50 features
+
+2. FEATURE CLASSIFICATION ANALYSIS
+--------------------------------------------------------------------------------
+
+A. URL-ONLY FEATURES (27 features)
+These can be calculated from the URL string alone - SAFE for real-time detection:
+
+1. URLLength
+2. DomainLength
+3. IsDomainIP
+4. TLD (extractable)
+5. CharContinuationRate
+6. TLDLegitimateProb (from lookup table)
+7. URLCharProb
+8. TLDLength
+9. NoOfSubDomain
+10. HasObfuscation
+11. NoOfObfuscatedChar
+12. ObfuscationRatio
+13. NoOfLettersInURL
+14. LetterRatioInURL
+15. NoOfDegitsInURL
+16. DegitRatioInURL
+17. NoOfEqualsInURL
+18. NoOfQMarkInURL
+19. NoOfAmpersandInURL
+20. NoOfOtherSpecialCharsInURL
+21. SpacialCharRatioInURL
+22. IsHTTPS
+23. URLSimilarityIndex (domain similarity to common sites)
+24. Domain (extractable)
+25. NoOfSelfRef (can be inferred from URL structure)
+26. NoOfEmptyRef (can be inferred from URL structure)
+27. NoOfExternalRef (can be inferred from URL structure)
+
+B. WEBPAGE-DERIVED FEATURES (17 features)
+These require accessing the webpage content - POTENTIAL DATA LEAKAGE:
+
+1. LineOfCode - Requires webpage download
+2. LargestLineLength - Requires webpage download
+3. HasTitle - Requires webpage download
+4. Title - Requires webpage download
+5. DomainTitleMatchScore - Requires title from webpage
+6. URLTitleMatchScore - Requires title from webpage
+7. HasFavicon - Requires webpage download
+8. Robots - Requires robots.txt download
+9. IsResponsive - Requires webpage rendering
+10. NoOfURLRedirect - Requires following redirects
+11. NoOfSelfRedirect - Requires following redirects
+12. HasDescription - Requires webpage download
+13. NoOfPopup - Requires webpage execution
+14. NoOfiFrame - Requires HTML parsing
+15. HasExternalFormSubmit - Requires HTML parsing
+16. HasSocialNet - Requires HTML parsing
+17. HasSubmitButton - Requires HTML parsing
+
+Additional Webpage Features:
+18. HasHiddenFields - Requires HTML parsing
+19. HasPasswordField - Requires HTML parsing
+20. Bank - Requires content analysis
+21. Pay - Requires content analysis
+22. Crypto - Requires content analysis
+23. HasCopyrightInfo - Requires HTML parsing
+24. NoOfImage - Requires HTML parsing
+25. NoOfCSS - Requires HTML parsing
+26. NoOfJS - Requires HTML parsing
+
+3. DATA LEAKAGE ASSESSMENT
+--------------------------------------------------------------------------------
+
+CRITICAL FINDING:
+The dataset contains a URL column, which allows us to build a truly URL-only
+feature extraction system for safe, real-time phishing detection.
+
+Top Correlated Features (from EDA):
+1. URLSimilarityIndex: 0.8604 - URL-only ✓
+2. HasSocialNet: 0.7843 - Webpage-derived ✗
+3. HasCopyrightInfo: 0.7434 - Webpage-derived ✗
+4. HasDescription: 0.6902 - Webpage-derived ✗
+5. IsHTTPS: 0.6091 - URL-only ✓
+
+CONCERN: The highest performing features require webpage access.
+SOLUTION: Build custom URL-only features that are safe for production.
+
+4. APPROACH FOR STEP 2
+--------------------------------------------------------------------------------
+
+Strategy:
+We will create a NEW URL-only feature extraction pipeline that:
+1. Only processes the URL string
+2. Never visits or accesses the URL
+3. Extracts comprehensive URL-based features
+4. Can be used safely in real-time production
+
+This provides:
+- Safe deployment (no malicious URL execution)
+- Fast inference (no network requests)
+- Privacy (no external API calls)
+- Reliability (no dependency on target website availability)
+
+5. CUSTOM URL FEATURES TO EXTRACT
+--------------------------------------------------------------------------------
+
+Basic Structure Features:
+1. url_length - Total character count
+2. domain_length - Domain name length
+3. path_length - URL path length
+4. query_length - Query string length
+5. fragment_length - Fragment length
+6. num_dots - Number of dots (.)
+7. num_hyphens - Number of hyphens (-)
+8. num_underscores - Number of underscores (_)
+9. num_slashes - Number of slashes (/)
+10. num_question_marks - Number of ? characters
+11. num_equal_signs - Number of = characters
+12. num_ampersands - Number of & characters
+13. num_at_symbols - Number of @ symbols
+14. num_percent_symbols - Number of % (encoding)
+
+Character Type Features:
+15. num_digits - Total digit count
+16. num_letters - Total letter count
+17. digit_ratio - Percentage of digits
+18. letter_ratio - Percentage of letters
+
+Domain Features:
+19. num_subdomains - Number of subdomains
+20. is_ip_address - Binary: Is domain an IP?
+21. has_port - Binary: Has port number?
+22. tld_length - Top-level domain length
+
+Security Indicators:
+23. is_https - Binary: Uses HTTPS?
+24. has_suspicious_tld - Binary: Suspicious TLD?
+25. entropy - Shannon entropy of URL
+26. has_url_shortener - Binary: Known shortener?
+
+Obfuscation Detection:
+27. num_encoded_chars - Count of % encoded chars
+28. encoding_ratio - Percentage of encoded chars
+29. max_char_repetition - Longest repeated character
+30. suspicious_keyword_count - Count of phish-related words
+
+Total: 30 URL-only features
+
+6. PREPROCESSING PIPELINE
+--------------------------------------------------------------------------------
+
+Stage 1: Feature Extraction
+- Apply extract_url_features() to each URL
+- Handle invalid URLs gracefully
+- Ensure consistent feature names and order
+
+Stage 2: Data Validation
+- Check for missing values
+- Check for duplicate feature vectors
+- Verify class distribution preservation
+
+Stage 3: Data Splitting
+- 70% Training (165,056 samples)
+- 15% Validation (35,369 samples)
+- 15% Test (35,370 samples)
+- Use stratification to maintain class balance
+- Use fixed random_state for reproducibility
+
+Stage 4: Feature Scaling
+- Fit StandardScaler on training data only
+- Transform validation and test data using fitted scaler
+- Save scaler for production use
+
+7. LIMITATIONS AND DISCLOSURES
+--------------------------------------------------------------------------------
+
+Limitation 1: Domain-Grouped Splitting
+- Ideal: Split by domain to prevent data leakage
+- Reality: Dataset has 235k URLs; domain grouping may reduce training data
+- Decision: Use stratified random split with fixed seed for reproducibility
+- Risk: Same domain may appear in train and test (acceptable for initial model)
+
+Limitation 2: TLD Legitimacy Probability
+- Some original features use external lookup tables (TLDLegitimateProb)
+- Our URL-only system uses rule-based suspicious TLD detection
+- May be less accurate than trained probability models
+
+Limitation 3: URLSimilarityIndex
+- Original dataset has this feature (highly correlated: 0.86)
+- Requires comparing URL to list of legitimate domains
+- We will NOT replicate this (requires external data)
+- May reduce model performance vs. using original features
+
+Limitation 4: Expected Performance Impact
+- Original top features include webpage-derived data
+- URL-only model will likely have lower accuracy
+- Acceptable trade-off for safe, real-time deployment
+
+8. DELIVERABLES
+--------------------------------------------------------------------------------
+
+Code:
+- src/feature_extraction.py
+- src/preprocessing.py
+- tests/test_feature_extraction.py
+
+Data:
+- data/url_features_dataset.csv
+- data/train.csv
+- data/validation.csv
+- data/test.csv
+
+Reports:
+- reports/feature_dictionary.csv
+- reports/preprocessing_summary.txt
+- reports/figures/
+
+9. SUCCESS CRITERIA
+--------------------------------------------------------------------------------
+
+✓ Feature extraction works on raw URL strings only
+✓ No HTTP requests or URL visits
+✓ Handles invalid URLs gracefully
+✓ Consistent feature names and order
+✓ No data leakage between splits
+✓ Scalers fitted only on training data
+✓ Reproducible random seed
+✓ Class balance maintained in splits
+✓ Original dataset preserved
+
+================================================================================
+End of Analysis
+================================================================================

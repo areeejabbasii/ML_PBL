@@ -1,0 +1,5 @@
+{
+  "logistic_regression": 0.27,
+  "random_forest": 0.47,
+  "xgboost": 0.27
+}

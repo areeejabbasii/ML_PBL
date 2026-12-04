@@ -1,0 +1,72 @@
+================================================================================
+PhishGuard AI - Model Training Report
+Step 3: Supervised Machine Learning
+================================================================================
+
+TARGET ENCODING
+--------------------------------------------------------------------------------
+0 = Legitimate (Negative class)
+1 = Phishing (Positive class)
+
+This encoding makes phishing detection metrics intuitive:
+  - Recall = % of phishing URLs correctly identified
+  - Precision = % of predictions that are truly phishing
+  - FPR = % of legitimate URLs incorrectly flagged
+
+================================================================================
+MODEL COMPARISON
+================================================================================
+
+              Model  Accuracy  Precision  Phishing_Recall  F1_Score  ROC_AUC   PR_AUC      FPR      FNR  Training_Time_s  Prediction_ms
+Logistic Regression  0.995052   0.992146         0.999258  0.995690 0.998382 0.997025 0.010567 0.000742         1.364931       0.001774
+      Random Forest  0.998077   0.996747         0.999901  0.998322 0.998859 0.998602 0.004359 0.000099        15.253439       0.013581
+
+================================================================================
+OPTIMAL THRESHOLDS
+================================================================================
+Logistic Regression: 0.80
+Random Forest: 0.50
+
+================================================================================
+KEY FINDINGS
+================================================================================
+
+Best Overall Model: Random Forest
+  F1-Score: 0.9983
+  ROC-AUC: 0.9989
+  Phishing Recall: 0.9999
+
+Highest Phishing Recall: Random Forest
+  Recall: 0.9999
+  (Identifies 100.0% of phishing URLs)
+
+Lowest False Positive Rate: Random Forest
+  FPR: 0.0044
+  (Only 0.4% false alarms)
+
+Fastest Training: Logistic Regression
+  Time: 1.36 seconds
+
+================================================================================
+RECOMMENDATIONS
+================================================================================
+
+1. For Production Deployment: Random Forest
+   - Best balance of precision and recall
+   - High ROC-AUC indicates good ranking
+
+2. Why Accuracy Alone is Insufficient:
+   - Dataset is relatively balanced (57% phishing)
+   - In phishing detection, missing phishing URLs (FN) is costly
+   - False alarms (FP) frustrate users
+   - F1-Score balances precision and recall
+
+3. Threshold Tuning:
+   - Default 0.5 threshold may not be optimal
+   - Lower threshold: Higher recall, more false positives
+   - Higher threshold: Lower recall, fewer false positives
+   - Use validation set to find best threshold for use case
+
+================================================================================
+End of Report
+================================================================================

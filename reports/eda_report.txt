@@ -1,0 +1,75 @@
+================================================================================
+PhishGuard AI - Exploratory Data Analysis Report
+PhiUSIIL Phishing URL Dataset
+================================================================================
+
+1. DATASET OVERVIEW
+--------------------------------------------------------------------------------
+Dataset Path: data/PhiUSIIL_Phishing_URL_Dataset.csv
+Total Samples: 235,795
+Total Features: 56
+Memory Usage: 175.17 MB
+
+2. TARGET VARIABLE
+--------------------------------------------------------------------------------
+Target Column: label
+Classes: 2
+
+Class Distribution:
+  Legitimate      (0): 100,945 (42.81%)
+  Phishing        (1): 134,850 (57.19%)
+
+Imbalance Ratio: 1.34:1
+
+3. DATA QUALITY
+--------------------------------------------------------------------------------
+Total Missing Values: 0
+Missing Data Percentage: 0.00%
+Duplicate Rows: 0
+Duplicate Percentage: 0.00%
+
+4. FEATURE TYPES
+--------------------------------------------------------------------------------
+Numerical Features: 50
+Categorical Features: 5
+Total Features (excluding target): 55
+
+5. TOP FEATURES CORRELATED WITH TARGET
+--------------------------------------------------------------------------------
+ 2. URLSimilarityIndex                      : 0.8604
+ 3. HasSocialNet                            : 0.7843
+ 4. HasCopyrightInfo                        : 0.7434
+ 5. HasDescription                          : 0.6902
+ 6. IsHTTPS                                 : 0.6091
+ 7. DomainTitleMatchScore                   : 0.5849
+ 8. HasSubmitButton                         : 0.5786
+ 9. IsResponsive                            : 0.5486
+10. URLTitleMatchScore                      : 0.5394
+11. SpacialCharRatioInURL                   : 0.5335
+
+6. DATA LEAKAGE ANALYSIS
+--------------------------------------------------------------------------------
+URL-Only Features: 27
+Webpage-Derived Features: 17
+
+✓ No obvious data leakage detected (threshold: 0.95)
+
+7. KEY FINDINGS
+--------------------------------------------------------------------------------
+• Dataset is relatively BALANCED (ratio: 1.34:1)
+• No missing values detected - dataset is complete
+• 17 webpage-derived features detected
+  ⚠ These may not be available for real-time detection
+
+8. RECOMMENDATIONS FOR NEXT STEPS
+--------------------------------------------------------------------------------
+• Proceed with feature engineering and selection
+• Consider creating URL-only feature subset
+• Apply preprocessing (scaling, encoding)
+• Use stratified train-test split
+• Train and evaluate multiple ML algorithms
+• Implement explainability (SHAP/LIME)
+
+================================================================================
+End of Report
+================================================================================

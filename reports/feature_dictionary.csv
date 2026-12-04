@@ -1,0 +1,35 @@
+feature_name,description,extraction_method,data_type,relevance
+url_length,Total character count of the URL,len(url),Integer,Phishing URLs are often longer due to obfuscation attempts
+domain_length,Character count of the domain name,urlparse(url).hostname,Integer,Legitimate domains are usually shorter and memorable
+path_length,Character count of the URL path,urlparse(url).path,Integer,Deep paths may indicate hidden malicious pages
+query_length,Character count of query string,urlparse(url).query,Integer,Long query strings may hide tracking or injection attempts
+fragment_length,Character count of URL fragment,urlparse(url).fragment,Integer,Unusual fragments may indicate obfuscation
+num_dots,Number of dots (.) in URL,"url.count(""."")",Integer,Excessive dots may indicate subdomain abuse
+num_hyphens,Number of hyphens (-) in URL,"url.count(""-"")",Integer,Multiple hyphens often used in suspicious domains
+num_underscores,Number of underscores (_) in URL,"url.count(""_"")",Integer,Underscores are rare in legitimate domains
+num_slashes,Number of forward slashes (/) in URL,"url.count(""/"")",Integer,Excessive slashes indicate deep directory structures
+num_question_marks,Number of question marks (?) in URL,"url.count(""?"")",Integer,Multiple query strings are unusual
+num_equal_signs,Number of equal signs (=) in URL,"url.count(""="")",Integer,Indicates query parameters; excess may be suspicious
+num_ampersands,Number of ampersands (&) in URL,"url.count(""&"")",Integer,Multiple parameters; may indicate tracking or injection
+num_at_symbols,Number of @ symbols in URL,"url.count(""@"")",Integer,@ in URLs often used to mislead users about domain
+num_percent_symbols,Number of percent signs (%) in URL,"url.count(""%"")",Integer,URL encoding; excessive encoding may hide malicious content
+num_digits,Total count of numeric digits in URL,sum(c.isdigit() for c in url),Integer,Excessive digits may indicate auto-generated phishing URLs
+num_letters,Total count of alphabetic characters in URL,sum(c.isalpha() for c in url),Integer,Normal URLs have predictable letter distributions
+digit_ratio,Proportion of digits in URL (0-1),num_digits / url_length,Float,High ratio suggests generated or obfuscated URLs
+letter_ratio,Proportion of letters in URL (0-1),num_letters / url_length,Float,Normal ratio indicates human-readable domains
+num_subdomains,Number of subdomains in URL,"len(hostname.split(""."")) - 2",Integer,Excessive subdomains may indicate domain abuse
+is_ip_address,Binary indicator if domain is IP address,ipaddress.ip_address(hostname),Binary (0/1),IP addresses instead of domains often indicate phishing
+has_port,Binary indicator if URL has port number,urlparse(url).port is not None,Binary (0/1),Non-standard ports may indicate malicious services
+tld_length,Length of top-level domain,"len(hostname.split(""."")[-1])",Integer,Unusual TLD lengths may indicate new/suspicious TLDs
+is_https,Binary indicator if URL uses HTTPS,"urlparse(url).scheme == ""https""",Binary (0/1),HTTPS is more common in legitimate sites (not foolproof)
+has_suspicious_tld,Binary indicator for suspicious TLDs,tld in SUSPICIOUS_TLDS,Binary (0/1),Free or suspicious TLDs often used in phishing
+entropy,Shannon entropy of URL string,Shannon entropy calculation,Float,High entropy suggests random/obfuscated URLs
+has_url_shortener,Binary indicator for URL shortener domains,hostname in URL_SHORTENERS,Binary (0/1),Shorteners hide destination; often used in phishing
+num_encoded_chars,Count of percent-encoded characters,"re.findall(r""%[0-9A-Fa-f]{2}"", url)",Integer,Excessive encoding may hide malicious content
+encoding_ratio,Proportion of encoded characters (0-1),num_encoded_chars / url_length,Float,High encoding ratio suggests obfuscation
+max_char_repetition,Maximum consecutive repetition of any character,Scan for longest character sequence,Integer,Unusual repetition may indicate generated URLs
+suspicious_keyword_count,Count of phishing-related keywords in URL,Count matches in SUSPICIOUS_KEYWORDS,Integer,"Keywords like ""login"", ""verify"" common in phishing"
+num_query_params,Number of query parameters in URL,len(parse_qs(url.query)),Integer,Excessive parameters may indicate tracking or injection
+has_fragment,Binary indicator if URL has fragment (#),bool(urlparse(url).fragment),Binary (0/1),Fragments can be used to hide malicious redirects
+special_char_ratio,Proportion of special characters in URL,special_chars / url_length,Float,High ratio indicates complex/obfuscated URLs
+consonant_vowel_ratio,Ratio of consonants to vowels in domain,consonants / vowels,Float,Unusual ratios may indicate generated domain names

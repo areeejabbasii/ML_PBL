@@ -1,0 +1,49 @@
+================================================================================
+PhishGuard AI - Improved Model Evaluation Report (Clean Deduplicated Splits)
+================================================================================
+Training date: 2026-12-04T09:54:37.615254
+Total deduplicated URLs: 235,370
+Unique hostname groups: 220,077
+Split sizes -> Train: 164,043, Val: 36,647, Test: 34,680
+Target encoding -> 0 = Legitimate, 1 = Phishing
+Feature count: 67
+
+
+--- Logistic Regression (threshold=0.27) ---
+Best hyperparameters: {'C': 10.0, 'class_weight': 'balanced'}
+                precision    recall  f1-score   support
+
+Legitimate (0)     0.9959    0.9982    0.9971     20229
+  Phishing (1)     0.9975    0.9943    0.9959     14451
+
+      accuracy                         0.9966     34680
+     macro avg     0.9967    0.9962    0.9965     34680
+  weighted avg     0.9966    0.9966    0.9966     34680
+
+ROC-AUC: 0.998421 | PR-AUC: 0.998796 | FNR: 0.005744 | FPR: 0.001780
+
+--- Random Forest (threshold=0.47) ---
+Best hyperparameters: {'n_estimators': 200, 'max_depth': 24, 'min_samples_split': 4, 'min_samples_leaf': 1, 'max_features': 'sqrt', 'class_weight': 'balanced_subsample'}
+                precision    recall  f1-score   support
+
+Legitimate (0)     0.9960    0.9998    0.9979     20229
+  Phishing (1)     0.9997    0.9943    0.9970     14451
+
+      accuracy                         0.9975     34680
+     macro avg     0.9978    0.9970    0.9974     34680
+  weighted avg     0.9975    0.9975    0.9975     34680
+
+ROC-AUC: 0.998916 | PR-AUC: 0.999096 | FNR: 0.005674 | FPR: 0.000247
+
+--- XGBoost (threshold=0.27) ---
+Best hyperparameters: {'n_estimators': 350, 'max_depth': 10, 'learning_rate': 0.05, 'subsample': 0.9, 'colsample_bytree': 0.8, 'scale_pos_weight': 1.3552138519188526}
+                precision    recall  f1-score   support
+
+Legitimate (0)     0.9965    0.9992    0.9978     20229
+  Phishing (1)     0.9988    0.9951    0.9969     14451
+
+      accuracy                         0.9975     34680
+     macro avg     0.9977    0.9971    0.9974     34680
+  weighted avg     0.9975    0.9975    0.9975     34680
+
+ROC-AUC: 0.998875 | PR-AUC: 0.999058 | FNR: 0.004913 | FPR: 0.000840

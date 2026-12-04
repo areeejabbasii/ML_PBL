@@ -1,0 +1,94 @@
+{
+  "training_date": "2026-12-04T09:54:40.125521",
+  "random_state": 42,
+  "feature_count": 67,
+  "class_mapping": {
+    "0": "Legitimate",
+    "1": "Phishing"
+  },
+  "positive_class": 1,
+  "negative_class": 0,
+  "best_model": "Random Forest",
+  "best_model_slug": "random_forest",
+  "thresholds": {
+    "logistic_regression": 0.27,
+    "random_forest": 0.47,
+    "xgboost": 0.27
+  },
+  "best_hyperparameters": {
+    "Logistic Regression": {
+      "C": 10.0,
+      "class_weight": "balanced"
+    },
+    "Random Forest": {
+      "n_estimators": 200,
+      "max_depth": 24,
+      "min_samples_split": 4,
+      "min_samples_leaf": 1,
+      "max_features": "sqrt",
+      "class_weight": "balanced_subsample"
+    },
+    "XGBoost": {
+      "n_estimators": 350,
+      "max_depth": 10,
+      "learning_rate": 0.05,
+      "subsample": 0.9,
+      "colsample_bytree": 0.8,
+      "scale_pos_weight": 1.3552138519188526
+    }
+  },
+  "dataset_stats": {
+    "total_deduplicated_urls": 235370,
+    "unique_hosts": 220077,
+    "train_size": 164043,
+    "val_size": 36647,
+    "test_size": 34680
+  },
+  "test_metrics": {
+    "Logistic Regression": {
+      "Accuracy": 0.9965686274509804,
+      "Precision": 0.9975006942515968,
+      "Recall": 0.9942564528406339,
+      "F1_Score": 0.9958759313810431,
+      "ROC_AUC": 0.9984210938378157,
+      "PR_AUC": 0.9987961796778827,
+      "FNR": 0.005743547159366134,
+      "FPR": 0.0017796233130654012,
+      "Threshold": 0.27,
+      "TN": 20193,
+      "FP": 36,
+      "FN": 83,
+      "TP": 14368
+    },
+    "Random Forest": {
+      "Accuracy": 0.9974913494809688,
+      "Precision": 0.9996521497147628,
+      "Recall": 0.9943256522039997,
+      "F1_Score": 0.9969817866435386,
+      "ROC_AUC": 0.9989163966022028,
+      "PR_AUC": 0.9990957319631015,
+      "FNR": 0.005674347796000277,
+      "FPR": 0.0002471699045924168,
+      "Threshold": 0.47,
+      "TN": 20224,
+      "FP": 5,
+      "FN": 82,
+      "TP": 14369
+    },
+    "XGBoost": {
+      "Accuracy": 0.9974625144175318,
+      "Precision": 0.9988191984441203,
+      "Recall": 0.9950868452010242,
+      "F1_Score": 0.9969495285635053,
+      "ROC_AUC": 0.9988748903253033,
+      "PR_AUC": 0.9990577108582512,
+      "FNR": 0.004913154798975849,
+      "FPR": 0.0008403776756142172,
+      "Threshold": 0.27,
+      "TN": 20212,
+      "FP": 17,
+      "FN": 71,
+      "TP": 14380
+    }
+  }
+}
